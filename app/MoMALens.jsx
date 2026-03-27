@@ -128,6 +128,19 @@ const floorCrowdData = {
   "2": "quiet", "3": "quiet", "4": "busy", "5": "moderate", "6": "quiet",
 };
 
+// --- HIDDEN GEM (single featured off-display work) ---
+const hiddenGem = {
+  title: "so many things I'd like to tell you",
+  artist: "Tolia Astakhishvili & Dylan Peirce",
+  year: "2025",
+  type: "Documentary",
+  img: "🎬",
+  desc: "The documentary that feels meticulous, like trying to archive a world already gone, or hoarding the remains before someone else does.",
+  url: "https://www.moma.org/collection/works/505114",
+};
+
+const collectionUrl = "https://www.moma.org/collection/?classifications=any&date_begin=Pre-1850&date_end=2026&include_uncataloged_works=true&on_view=false&recent_acquisitions=false&with_images=false";
+
 // --- MOMA STORE PRODUCT ---
 const storeProduct = {
   name: "Andy Warhol Color-Changing Banana Mug",
@@ -898,8 +911,59 @@ function SummaryScreen({ mood, likedCount, onRestart }) {
           </div>
         </div>
 
+        {/* Hidden Gem Divider */}
+        <div style={{ opacity: visible ? 1 : 0, transition: "all 0.7s 0.4s ease", display: "flex", alignItems: "center", gap: 14, marginBottom: 20 }}>
+          <div style={{ flex: 1, height: 1, background: "rgba(245,242,235,0.06)" }} />
+          <span style={{ fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.15em", color: "rgba(184,178,166,0.4)" }}>Our hidden gem</span>
+          <div style={{ flex: 1, height: 1, background: "rgba(245,242,235,0.06)" }} />
+        </div>
+
+        {/* Hidden Gem Card */}
+        <div style={{
+          opacity: visible ? 1 : 0, transform: visible ? "translateY(0)" : "translateY(20px)",
+          transition: "all 0.8s 0.5s cubic-bezier(0.16, 1, 0.3, 1)",
+          borderRadius: 22, padding: "20px 18px", marginBottom: 14,
+          background: `linear-gradient(160deg, ${moodObj.colors[0]}12, ${colors.cardBg})`,
+          border: `1px solid ${moodObj.colors[0]}18`, position: "relative", overflow: "hidden",
+        }}>
+          <div style={{ position: "absolute", top: -20, right: -20, width: 80, height: 80, borderRadius: "50%", background: `radial-gradient(circle, ${moodObj.colors[1]}10, transparent 70%)`, pointerEvents: "none" }} />
+          <div style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
+            <div style={{
+              width: 56, height: 56, borderRadius: 16, flexShrink: 0,
+              background: `linear-gradient(135deg, ${moodObj.colors[0]}30, ${moodObj.colors[1]}20)`,
+              display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28,
+            }}>
+              {hiddenGem.img}
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
+                <span style={{
+                  fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em",
+                  color: moodObj.colors[1], background: `${moodObj.colors[1]}18`,
+                  padding: "3px 8px", borderRadius: 6,
+                }}>{hiddenGem.type}</span>
+              </div>
+              <a href={hiddenGem.url} target="_blank" rel="noopener noreferrer" style={{ fontSize: 15, fontWeight: 700, color: colors.white, lineHeight: 1.3, marginBottom: 2, textDecoration: "none", display: "block" }}>{hiddenGem.title}</a>
+              <div style={{ fontSize: 12, color: colors.warmGray, marginBottom: 8 }}>{hiddenGem.artist}, {hiddenGem.year}</div>
+              <p style={{ fontSize: 13, color: colors.cream, lineHeight: 1.6, opacity: 0.8, margin: 0 }}>{hiddenGem.desc}</p>
+            </div>
+          </div>
+
+          {/* Check our collection CTA */}
+          <a href={collectionUrl} target="_blank" rel="noopener noreferrer" style={{
+            marginTop: 14, width: "100%", padding: "12px 20px", borderRadius: 50,
+            background: `linear-gradient(135deg, ${moodObj.colors[0]}30, ${moodObj.colors[1]}20)`,
+            border: `1px solid ${moodObj.colors[1]}30`, cursor: "pointer",
+            display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+            textDecoration: "none",
+          }}>
+            <span style={{ fontSize: 14, fontWeight: 600, color: colors.white, fontFamily: "'DM Sans', sans-serif" }}>Check our collection</span>
+            <span style={{ fontSize: 13, color: colors.white, opacity: 0.7 }}>→</span>
+          </a>
+        </div>
+
         {/* Divider */}
-        <div style={{ opacity: visible ? 1 : 0, transition: "all 0.7s 0.5s ease", display: "flex", alignItems: "center", gap: 14, marginBottom: 20 }}>
+        <div style={{ opacity: visible ? 1 : 0, transition: "all 0.7s 0.9s ease", display: "flex", alignItems: "center", gap: 14, marginBottom: 20 }}>
           <div style={{ flex: 1, height: 1, background: "rgba(245,242,235,0.06)" }} />
           <span style={{ fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.15em", color: "rgba(184,178,166,0.4)" }}>Your art personality</span>
           <div style={{ flex: 1, height: 1, background: "rgba(245,242,235,0.06)" }} />
@@ -908,7 +972,7 @@ function SummaryScreen({ mood, likedCount, onRestart }) {
         {/* Personality Card */}
         <div style={{
           opacity: visible ? 1 : 0, transform: visible ? "translateY(0)" : "translateY(30px)",
-          transition: "all 0.9s 0.6s cubic-bezier(0.16, 1, 0.3, 1)",
+          transition: "all 0.9s 1s cubic-bezier(0.16, 1, 0.3, 1)",
           borderRadius: 28, padding: "28px 24px",
           background: `linear-gradient(145deg, ${card.color}20, ${card.color}08, ${colors.cardBg})`,
           border: `1px solid ${card.color}30`, position: "relative", overflow: "hidden",
@@ -935,7 +999,7 @@ function SummaryScreen({ mood, likedCount, onRestart }) {
         </div>
 
         {/* Divider — Store */}
-        <div style={{ opacity: visible ? 1 : 0, transition: "all 0.7s 0.9s ease", display: "flex", alignItems: "center", gap: 14, margin: "28px 0 20px" }}>
+        <div style={{ opacity: visible ? 1 : 0, transition: "all 0.7s 1.3s ease", display: "flex", alignItems: "center", gap: 14, margin: "28px 0 20px" }}>
           <div style={{ flex: 1, height: 1, background: "rgba(245,242,235,0.06)" }} />
           <span style={{ fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.15em", color: "rgba(184,178,166,0.4)" }}>Before you go</span>
           <div style={{ flex: 1, height: 1, background: "rgba(245,242,235,0.06)" }} />
@@ -944,7 +1008,7 @@ function SummaryScreen({ mood, likedCount, onRestart }) {
         {/* MoMA Store Product — Andy Warhol Banana Mug */}
         <div style={{
           opacity: visible ? 1 : 0, transform: visible ? "translateY(0)" : "translateY(20px)",
-          transition: "all 0.8s 1s cubic-bezier(0.16, 1, 0.3, 1)",
+          transition: "all 0.8s 1.4s cubic-bezier(0.16, 1, 0.3, 1)",
           borderRadius: 24, padding: "22px 20px",
           background: colors.cardBg, border: "1px solid rgba(245,242,235,0.06)",
         }}>
