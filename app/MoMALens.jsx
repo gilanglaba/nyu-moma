@@ -108,6 +108,45 @@ const socialTexts = {
   serene: "Visitors who loved this say it changed the way they see the rest of the museum.",
 };
 
+// --- CROWD DENSITY (simulated) ---
+const crowdLevels = {
+  quiet: { color: "#4ADE80", label: "Quiet now", dot: "🟢" },
+  moderate: { color: "#FBBF24", label: "Moderate", dot: "🟡" },
+  busy: { color: "#EF4444", label: "Busy right now", dot: "🔴" },
+};
+
+const roomCrowdData = {
+  "515": "quiet", "535": "moderate", "414": "busy", "408": "quiet",
+  "411": "moderate", "516": "quiet", "420": "busy", "412": "busy",
+  "312": "quiet", "517": "moderate", "503": "quiet",
+  "510": "moderate", "425": "quiet", "418": "quiet",
+  "518": "moderate", "406": "busy", "410": "moderate", "520": "quiet",
+  "534": "quiet",
+};
+
+const floorCrowdData = {
+  "2": "quiet", "3": "quiet", "4": "busy", "5": "moderate", "6": "quiet",
+};
+
+// --- MOMA STORE PRODUCT ---
+const storeProduct = {
+  name: "Andy Warhol Color-Changing Banana Mug",
+  price: "$20",
+  emoji: "🍌",
+  type: "Mug",
+  desc: "Warhol's iconic banana transforms when you add hot liquid — from a single banana on black to a burst of bananas on white.",
+  url: "https://store.moma.org/collections/coffee-tea/products/andy-warhol-color-changing-banana-mug",
+};
+
+const storeHookLines = {
+  contemplative: "Deep Divers love this",
+  energized: "Electric Eyes can't resist",
+  melancholic: "Story Chasers treasure this",
+  curious: "Pattern Finders obsess over this",
+  bold: "Trailblazers wear this",
+  serene: "Joy Finders adore this",
+};
+
 // Fun, warm personality cards (not passive aggressive)
 const personalityCard = {
   contemplative: {
@@ -334,25 +373,125 @@ function TrailScreen({ mood, moodText, onStart }) {
           )}
           <p style={{ fontSize: 13, color: "rgba(184,178,166,0.6)", marginBottom: 28, fontStyle: "italic" }}>2 works you haven't seen before ✨</p>
         </div>
-        {trail.works.map((work, i) => (
-          <div key={i} style={{ opacity: visible ? 1 : 0, transform: visible ? "translateY(0)" : "translateY(20px)", transition: `all 0.7s ${0.2 + i * 0.1}s cubic-bezier(0.16, 1, 0.3, 1)`, display: "flex", gap: 16, marginBottom: 16 }}>
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 32, flexShrink: 0 }}>
-              <div style={{ width: 32, height: 32, borderRadius: 16, background: `linear-gradient(135deg, ${moodObj.colors[0]}, ${moodObj.colors[1]})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 700, color: colors.white }}>{i + 1}</div>
-              {i < trail.works.length - 1 && <div style={{ width: 2, flex: 1, marginTop: 4, background: `linear-gradient(180deg, ${moodObj.colors[0]}44, transparent)` }} />}
-            </div>
-            <div style={{ flex: 1, background: colors.cardBg, borderRadius: 16, padding: 16, border: "1px solid rgba(245,242,235,0.06)", display: "flex", gap: 14, alignItems: "center" }}>
-              <ArtImage src={work.img} size={56} radius={14} style={{ background: `linear-gradient(135deg, ${moodObj.colors[0]}33, ${moodObj.colors[1]}33)` }} />
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 15, fontWeight: 600, color: colors.white, marginBottom: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{work.title}</div>
-                <div style={{ fontSize: 13, color: colors.warmGray }}>{work.artist}, {work.year}</div>
-                <div style={{ fontSize: 12, color: "rgba(184,178,166,0.5)", marginTop: 4 }}>Floor {work.floor}, Room {work.room}</div>
+
+        {trail.works.map((work, i) => {
+          const roomCrowd = roomCrowdData[work.room] || "moderate";
+          const crowdInfo = crowdLevels[roomCrowd];
+          return (
+            <div key={i} style={{ opacity: visible ? 1 : 0, transform: visible ? "translateY(0)" : "translateY(20px)", transition: `all 0.7s ${0.2 + i * 0.1}s cubic-bezier(0.16, 1, 0.3, 1)`, display: "flex", gap: 16, marginBottom: 16 }}>
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 32, flexShrink: 0 }}>
+                <div style={{ width: 32, height: 32, borderRadius: 16, background: `linear-gradient(135deg, ${moodObj.colors[0]}, ${moodObj.colors[1]})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 700, color: colors.white }}>{i + 1}</div>
+                {i < trail.works.length - 1 && <div style={{ width: 2, flex: 1, marginTop: 4, background: `linear-gradient(180deg, ${moodObj.colors[0]}44, transparent)` }} />}
+              </div>
+              <div style={{ flex: 1, background: colors.cardBg, borderRadius: 16, padding: 16, border: "1px solid rgba(245,242,235,0.06)", display: "flex", gap: 14, alignItems: "center" }}>
+                <ArtImage src={work.img} size={56} radius={14} style={{ background: `linear-gradient(135deg, ${moodObj.colors[0]}33, ${moodObj.colors[1]}33)` }} />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 15, fontWeight: 600, color: colors.white, marginBottom: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{work.title}</div>
+                  <div style={{ fontSize: 13, color: colors.warmGray }}>{work.artist}, {work.year}</div>
+                  <div style={{ fontSize: 12, color: "rgba(184,178,166,0.5)", marginTop: 4, display: "flex", alignItems: "center", gap: 6 }}>
+                    <span>Floor {work.floor}, Room {work.room}</span>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 3, padding: "1px 7px", borderRadius: 8, background: `${crowdInfo.color}12` }}>
+                      <span style={{ width: 5, height: 5, borderRadius: "50%", background: crowdInfo.color, display: "inline-block" }} />
+                      <span style={{ fontSize: 10, color: crowdInfo.color, fontWeight: 500 }}>{crowdInfo.label}</span>
+                    </span>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
         <button onClick={onStart} style={{ opacity: visible ? 1 : 0, transition: "all 0.7s 0.7s ease", width: "100%", padding: "16px", background: `linear-gradient(135deg, ${moodObj.colors[0]}, ${moodObj.colors[1]})`, color: colors.white, border: "none", borderRadius: 50, fontSize: 16, fontWeight: 600, cursor: "pointer", fontFamily: "'DM Sans', sans-serif", marginTop: 12, marginBottom: 20, boxShadow: `0 8px 30px ${moodObj.colors[0]}44` }}>
           Start walking 🚶
         </button>
+      </div>
+    </div>
+  );
+}
+
+// --- TRAIL MAP OVERLAY ---
+function TrailMapOverlay({ mood, works, activeIndex, onClose }) {
+  const moodObj = moodOptions.find(m => m.id === mood) || moodOptions[0];
+  const floors = [...new Set(works.map(w => w.floor))].sort((a, b) => Number(b) - Number(a));
+  const currentFloor = works[activeIndex]?.floor;
+
+  return (
+    <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, zIndex: 200, display: "flex", alignItems: "flex-end", justifyContent: "center" }} onClick={onClose}>
+      <div style={{ position: "absolute", inset: 0, background: "rgba(10,10,10,0.75)", backdropFilter: "blur(8px)" }} />
+      <div onClick={(e) => e.stopPropagation()} style={{
+        position: "relative", width: "100%", maxWidth: 480,
+        background: "#1C1C1E", borderRadius: "24px 24px 0 0",
+        padding: "16px 24px 36px",
+        animation: "slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1)",
+      }}>
+        <div style={{ width: 40, height: 4, borderRadius: 2, background: "rgba(245,242,235,0.15)", margin: "0 auto 16px" }} />
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
+          <div>
+            <div style={{ fontSize: 12, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.12em", color: moodObj.colors[1] }}>Trail Map</div>
+            <div style={{ fontSize: 16, fontWeight: 600, color: colors.white, marginTop: 2 }}>Your route across MoMA</div>
+          </div>
+          <button onClick={onClose} style={{ width: 32, height: 32, borderRadius: 16, background: "rgba(245,242,235,0.08)", border: "none", color: colors.warmGray, fontSize: 16, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>✕</button>
+        </div>
+
+        {floors.map((floor) => {
+          const floorWorks = works.map((w, i) => ({ ...w, originalIndex: i })).filter(w => w.floor === floor);
+          const floorCrowd = floorCrowdData[floor] || "moderate";
+          const crowdInfo = crowdLevels[floorCrowd];
+          const isCurrentFloor = floor === currentFloor;
+
+          return (
+            <div key={floor} style={{
+              padding: "14px 16px", borderRadius: 16, marginBottom: 10,
+              background: isCurrentFloor ? `linear-gradient(135deg, ${moodObj.colors[0]}18, ${moodObj.colors[1]}10)` : "rgba(245,242,235,0.03)",
+              border: `1px solid ${isCurrentFloor ? moodObj.colors[0] + "33" : "rgba(245,242,235,0.06)"}`,
+            }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <span style={{ fontSize: 14, fontWeight: 700, color: isCurrentFloor ? colors.white : colors.warmGray, background: isCurrentFloor ? `linear-gradient(135deg, ${moodObj.colors[0]}, ${moodObj.colors[1]})` : "rgba(245,242,235,0.08)", padding: "4px 10px", borderRadius: 8 }}>F{floor}</span>
+                  {isCurrentFloor && <span style={{ fontSize: 11, color: moodObj.colors[1], fontWeight: 600 }}>You are here</span>}
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 5, padding: "3px 10px", borderRadius: 20, background: `${crowdInfo.color}15` }}>
+                  <div style={{ width: 7, height: 7, borderRadius: "50%", background: crowdInfo.color, boxShadow: `0 0 6px ${crowdInfo.color}66` }} />
+                  <span style={{ fontSize: 11, color: crowdInfo.color, fontWeight: 500 }}>{crowdInfo.label}</span>
+                </div>
+              </div>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                {floorWorks.map((work) => {
+                  const isCurrent = work.originalIndex === activeIndex;
+                  const isDone = work.originalIndex < activeIndex;
+                  const roomCrowd = roomCrowdData[work.room] || "moderate";
+                  const roomCrowdInfo = crowdLevels[roomCrowd];
+                  return (
+                    <div key={work.originalIndex} style={{
+                      display: "flex", alignItems: "center", gap: 8,
+                      padding: "8px 12px", borderRadius: 12,
+                      background: isCurrent ? `${moodObj.colors[0]}22` : "rgba(245,242,235,0.04)",
+                      border: `1px solid ${isCurrent ? moodObj.colors[0] + "44" : "rgba(245,242,235,0.06)"}`,
+                      opacity: isDone ? 0.45 : 1,
+                    }}>
+                      <span style={{ fontSize: 22, animation: isCurrent ? "pulse 2s infinite" : "none" }}>{work.img}</span>
+                      <div>
+                        <div style={{ fontSize: 12, fontWeight: 600, color: isCurrent ? colors.white : colors.cream, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: 120 }}>{work.title}</div>
+                        <div style={{ display: "flex", alignItems: "center", gap: 4, marginTop: 2 }}>
+                          <span style={{ fontSize: 10, color: colors.warmGray }}>Rm {work.room}</span>
+                          <div style={{ width: 5, height: 5, borderRadius: "50%", background: roomCrowdInfo.color }} />
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+
+        <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 6, padding: "0 4px" }}>
+          {Object.entries(crowdLevels).map(([key, val]) => (
+            <div key={key} style={{ display: "flex", alignItems: "center", gap: 4 }}>
+              <div style={{ width: 6, height: 6, borderRadius: "50%", background: val.color }} />
+              <span style={{ fontSize: 10, color: colors.warmGray, textTransform: "capitalize" }}>{key}</span>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -366,12 +505,27 @@ function ActiveScreen({ mood, onArtwork, onFinish, likedWorks, setLikedWorks }) 
   const [swipeAction, setSwipeAction] = useState(null);
   const [isAnimating, setIsAnimating] = useState(false);
   const [showHint, setShowHint] = useState(true);
+  const [showMap, setShowMap] = useState(false);
+  const [showCrowdNudge, setShowCrowdNudge] = useState(false);
+  const [dismissedNudge, setDismissedNudge] = useState(false);
   const startX = useRef(0);
   const trail = trailData[mood] || trailData.contemplative;
   const moodObj = moodOptions.find(m => m.id === mood) || moodOptions[0];
 
   useEffect(() => { setTimeout(() => setVisible(true), 100); }, []);
   useEffect(() => { if (showHint) { const t = setTimeout(() => setShowHint(false), 4000); return () => clearTimeout(t); } }, []);
+
+  // Check if next artwork's room is busy and show nudge
+  useEffect(() => {
+    if (dismissedNudge) return;
+    const currentRoom = trail.works[activeIndex]?.room;
+    const currentCrowd = roomCrowdData[currentRoom];
+    if (currentCrowd === "busy" && activeIndex < trail.works.length - 1) {
+      setShowCrowdNudge(true);
+    } else {
+      setShowCrowdNudge(false);
+    }
+  }, [activeIndex, dismissedNudge]);
 
   const currentWork = trail.works[activeIndex];
   const isLiked = likedWorks.includes(activeIndex);
@@ -403,23 +557,38 @@ function ActiveScreen({ mood, onArtwork, onFinish, likedWorks, setLikedWorks }) 
 
   return (
     <div style={{ minHeight: "100vh", overflow: "auto", background: colors.black }}>
-      <div style={{ padding: "32px 24px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <div>
-          <div style={{ fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.12em", color: moodObj.colors[1] }}>Lens Active</div>
-          <div style={{ fontSize: 16, fontWeight: 600, color: colors.white, marginTop: 2 }}>{trail.name}</div>
-        </div>
-        <div style={{ width: 40, height: 40, borderRadius: 20, background: colors.glass, display: "flex", alignItems: "center", justifyContent: "center", animation: "pulse 2s infinite" }}>
-          <div style={{ width: 12, height: 12, borderRadius: 6, background: "#4ADE80", boxShadow: "0 0 12px rgba(74,222,128,0.5)" }} />
-        </div>
+      <div style={{ padding: "32px 24px 16px" }}>
+        <div style={{ fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.12em", color: moodObj.colors[1] }}>Lens Active</div>
+        <div style={{ fontSize: 16, fontWeight: 600, color: colors.white, marginTop: 2 }}>{trail.name}</div>
       </div>
 
       <div style={{ padding: "0 24px", marginBottom: 20 }}>
-        <div style={{ display: "flex", gap: 4 }}>
-          {trail.works.map((_, i) => (
-            <div key={i} style={{ flex: 1, height: 3, borderRadius: 2, background: i <= activeIndex ? `linear-gradient(90deg, ${moodObj.colors[0]}, ${moodObj.colors[1]})` : "rgba(245,242,235,0.08)", transition: "background 0.5s ease" }} />
-          ))}
+        <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+          {trail.works.map((work, i) => {
+            const isCurrent = i === activeIndex;
+            const isDone = i < activeIndex;
+            return (
+              <div key={i} style={{ display: "flex", alignItems: "center", gap: 6, flex: isCurrent ? "none" : 1 }}>
+                <button onClick={() => { setActiveIndex(i); setSwipeX(0); setSwipeAction(null); setIsAnimating(false); setShowCrowdNudge(false); setDismissedNudge(false); }}
+                  style={{
+                    display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
+                    padding: isCurrent ? "6px 14px" : "6px",
+                    borderRadius: 20, border: "none", cursor: "pointer",
+                    background: isCurrent ? `linear-gradient(135deg, ${moodObj.colors[0]}, ${moodObj.colors[1]})` : isDone ? `${moodObj.colors[0]}22` : "rgba(245,242,235,0.06)",
+                    transition: "all 0.3s ease",
+                    minWidth: isCurrent ? "auto" : 32, height: 32,
+                  }}>
+                  <span style={{ fontSize: isCurrent ? 16 : 14 }}>{work.img}</span>
+                  {isCurrent && <span style={{ fontSize: 11, fontWeight: 600, color: colors.white }}>{i + 1}/{trail.works.length}</span>}
+                </button>
+                {i < trail.works.length - 1 && !isCurrent && (
+                  <div style={{ flex: 1, height: 2, borderRadius: 1, background: isDone ? `${moodObj.colors[0]}44` : "rgba(245,242,235,0.06)", transition: "background 0.3s ease" }} />
+                )}
+              </div>
+            );
+          })}
         </div>
-        <div style={{ fontSize: 12, color: colors.warmGray, marginTop: 8 }}>{activeIndex + 1} of {trail.works.length}</div>
+
       </div>
 
       {showHint && (
@@ -464,7 +633,19 @@ function ActiveScreen({ mood, onArtwork, onFinish, likedWorks, setLikedWorks }) 
               <div style={{ flex: 1 }}>
                 <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, fontWeight: 700, color: colors.white, marginBottom: 4 }}>{currentWork.title}</div>
                 <div style={{ fontSize: 14, color: colors.warmGray }}>{currentWork.artist}, {currentWork.year}</div>
-                <div style={{ fontSize: 12, color: "rgba(184,178,166,0.5)", marginTop: 3, marginBottom: showInsight || showSocial ? 14 : 0 }}>Floor {currentWork.floor}, Room {currentWork.room}</div>
+                <div style={{ fontSize: 12, color: "rgba(184,178,166,0.5)", marginTop: 3, marginBottom: showInsight || showSocial ? 14 : 0, display: "flex", alignItems: "center", gap: 8 }}>
+                  <span>Floor {currentWork.floor}, Room {currentWork.room}</span>
+                  {(() => {
+                    const roomCrowd = roomCrowdData[currentWork.room] || "moderate";
+                    const ci = crowdLevels[roomCrowd];
+                    return (
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "2px 8px", borderRadius: 10, background: `${ci.color}15`, fontSize: 11 }}>
+                        <span style={{ width: 5, height: 5, borderRadius: "50%", background: ci.color, display: "inline-block" }} />
+                        <span style={{ color: ci.color, fontWeight: 500 }}>{ci.label}</span>
+                      </span>
+                    );
+                  })()}
+                </div>
               </div>
               <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, flexShrink: 0, marginLeft: 10 }}>
                 {isLiked && <div style={{ fontSize: 11, fontWeight: 600, color: colors.accent, background: colors.accentSoft, padding: "4px 10px", borderRadius: 20, animation: "fadeIn 0.3s ease" }}>Loved</div>}
@@ -527,7 +708,56 @@ function ActiveScreen({ mood, onArtwork, onFinish, likedWorks, setLikedWorks }) 
             </div>
           );
         })()}
+
+        {/* Crowd nudge — suggests skipping ahead when current room is busy */}
+        {showCrowdNudge && (() => {
+          const nextQuieter = trail.works.findIndex((w, i) => i > activeIndex && (roomCrowdData[w.room] || "moderate") !== "busy");
+          if (nextQuieter === -1) return null;
+          const quieterWork = trail.works[nextQuieter];
+          return (
+            <div style={{ marginTop: 4, marginBottom: 12, padding: "14px 16px", borderRadius: 16, background: "rgba(251,191,36,0.08)", border: "1px solid rgba(251,191,36,0.2)", animation: "fadeIn 0.4s ease" }}>
+              <div style={{ fontSize: 13, color: "#FBBF24", lineHeight: 1.5, marginBottom: 10 }}>
+                🔴 Room {currentWork.room} is busy right now. Room {quieterWork.room} ({quieterWork.title}) is quieter — skip ahead?
+              </div>
+              <div style={{ display: "flex", gap: 8 }}>
+                <button onClick={() => { setShowCrowdNudge(false); setDismissedNudge(true); }}
+                  style={{ flex: 1, padding: "10px", borderRadius: 50, background: "rgba(245,242,235,0.06)", color: colors.cream, border: "1px solid rgba(245,242,235,0.1)", fontSize: 13, fontWeight: 500, cursor: "pointer", fontFamily: "'DM Sans', sans-serif" }}>
+                  Go anyway
+                </button>
+                <button onClick={() => { setActiveIndex(nextQuieter); setShowCrowdNudge(false); setDismissedNudge(true); }}
+                  style={{ flex: 1, padding: "10px", borderRadius: 50, background: "linear-gradient(135deg, #4ADE80, #22C55E)", color: "#0A0A0A", border: "none", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "'DM Sans', sans-serif" }}>
+                  Skip ahead
+                </button>
+              </div>
+            </div>
+          );
+        })()}
       </div>
+
+      {/* Option B: Floating bottom Crowdmeter pill */}
+      {!showMap && (() => {
+        const roomCrowd = roomCrowdData[currentWork.room] || "moderate";
+        const ci = crowdLevels[roomCrowd];
+        return (
+          <button onClick={() => setShowMap(true)} style={{
+            position: "fixed", bottom: 24, left: "50%", transform: "translateX(-50%)",
+            zIndex: 100, display: "flex", alignItems: "center", gap: 8,
+            padding: "10px 20px", borderRadius: 50,
+            background: "rgba(28,28,30,0.92)", backdropFilter: "blur(12px)",
+            border: `1px solid ${ci.color}30`,
+            cursor: "pointer", fontFamily: "'DM Sans', sans-serif",
+            boxShadow: `0 4px 20px rgba(0,0,0,0.4), 0 0 12px ${ci.color}15`,
+            animation: "fadeIn 0.4s ease",
+          }}>
+            <span style={{ fontSize: 14 }}>👥</span>
+            <span style={{ fontSize: 13, fontWeight: 600, color: colors.cream }}>Crowdmeter</span>
+            <div style={{ width: 7, height: 7, borderRadius: "50%", background: ci.color, boxShadow: `0 0 6px ${ci.color}66` }} />
+          </button>
+        );
+      })()}
+
+      {/* Trail Map Overlay */}
+      {showMap && <TrailMapOverlay mood={mood} works={trail.works} activeIndex={activeIndex} onClose={() => setShowMap(false)} />}
     </div>
   );
 }
@@ -704,7 +934,92 @@ function SummaryScreen({ mood, likedCount, onRestart }) {
           </button>
         </div>
 
-        <button onClick={onRestart} style={{ opacity: visible ? 1 : 0, transition: "all 0.7s 1.1s ease", width: "100%", marginTop: 24, padding: "16px", background: colors.glass, color: colors.cream, border: "1px solid rgba(245,242,235,0.1)", borderRadius: 50, fontSize: 15, fontWeight: 500, cursor: "pointer", fontFamily: "'DM Sans', sans-serif" }}>
+        {/* Divider — Store */}
+        <div style={{ opacity: visible ? 1 : 0, transition: "all 0.7s 0.9s ease", display: "flex", alignItems: "center", gap: 14, margin: "28px 0 20px" }}>
+          <div style={{ flex: 1, height: 1, background: "rgba(245,242,235,0.06)" }} />
+          <span style={{ fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.15em", color: "rgba(184,178,166,0.4)" }}>Before you go</span>
+          <div style={{ flex: 1, height: 1, background: "rgba(245,242,235,0.06)" }} />
+        </div>
+
+        {/* MoMA Store Product — Andy Warhol Banana Mug */}
+        <div style={{
+          opacity: visible ? 1 : 0, transform: visible ? "translateY(0)" : "translateY(20px)",
+          transition: "all 0.8s 1s cubic-bezier(0.16, 1, 0.3, 1)",
+          borderRadius: 24, padding: "22px 20px",
+          background: colors.cardBg, border: "1px solid rgba(245,242,235,0.06)",
+        }}>
+          <div style={{ display: "flex", gap: 16, alignItems: "center", marginBottom: 14 }}>
+            <div style={{ width: 64, height: 64, borderRadius: 16, background: `linear-gradient(135deg, ${moodObj.colors[0]}25, ${moodObj.colors[1]}15)`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 32, flexShrink: 0 }}>
+              {storeProduct.emoji}
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.1em", color: moodObj.colors[1], marginBottom: 4 }}>{storeProduct.type}</div>
+              <div style={{ fontSize: 15, fontWeight: 600, color: colors.white, lineHeight: 1.3, marginBottom: 4 }}>{storeProduct.name}</div>
+              <div style={{ fontSize: 15, fontWeight: 700, color: colors.cream }}>{storeProduct.price}</div>
+            </div>
+          </div>
+          <div style={{ fontSize: 12, color: colors.cream, lineHeight: 1.5, marginBottom: 10, opacity: 0.7 }}>
+            {storeProduct.desc}
+          </div>
+          <div style={{ fontSize: 13, color: moodObj.colors[1], fontStyle: "italic", marginBottom: 14, lineHeight: 1.4 }}>
+            ✨ {storeHookLines[mood] || storeHookLines.contemplative} — a perfect memento from today's trail.
+          </div>
+          <button onClick={() => window.open(storeProduct.url, "_blank")} style={{
+            width: "100%", padding: "13px", borderRadius: 50,
+            background: colors.accent, color: colors.white,
+            border: "none", fontSize: 14, fontWeight: 600, cursor: "pointer",
+            fontFamily: "'DM Sans', sans-serif",
+            boxShadow: "0 4px 16px rgba(230,59,46,0.3)",
+          }}>
+            View in MoMA Store →
+          </button>
+        </div>
+
+        {/* Membership CTA */}
+        <div style={{
+          opacity: visible ? 1 : 0, transform: visible ? "translateY(0)" : "translateY(20px)",
+          transition: "all 0.8s 1.15s cubic-bezier(0.16, 1, 0.3, 1)",
+          borderRadius: 24, padding: "22px 20px", marginTop: 14,
+          background: `linear-gradient(145deg, ${moodObj.colors[0]}12, ${moodObj.colors[1]}08, ${colors.cardBg})`,
+          border: `1px solid ${moodObj.colors[0]}25`,
+          position: "relative", overflow: "hidden",
+        }}>
+          <div style={{ position: "absolute", top: -20, right: -20, width: 80, height: 80, borderRadius: "50%", background: `radial-gradient(circle, ${moodObj.colors[0]}15, transparent 70%)`, pointerEvents: "none" }} />
+
+          <div style={{ fontSize: 13, fontWeight: 700, color: colors.white, marginBottom: 4 }}>Members save 10% at the MoMA Store</div>
+          <div style={{ fontSize: 13, color: colors.cream, lineHeight: 1.5, marginBottom: 14, opacity: 0.85 }}>
+            You loved {likedCount} work{likedCount !== 1 ? "s" : ""} today. Members get unlimited free visits to come back for more.
+          </div>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 16 }}>
+            {[
+              "Free unlimited admission all year",
+              "10% off at the MoMA Store & cafés",
+              "Bring a guest free every visit",
+            ].map((perk, i) => (
+              <div key={i} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <div style={{ width: 5, height: 5, borderRadius: "50%", background: moodObj.colors[1], flexShrink: 0 }} />
+                <span style={{ fontSize: 12, color: colors.warmGray, lineHeight: 1.4 }}>{perk}</span>
+              </div>
+            ))}
+          </div>
+
+          <div style={{ fontSize: 14, fontWeight: 700, color: moodObj.colors[1], marginBottom: 14, textAlign: "center" }}>
+            Starting at $110/year — that's less than 2 visits
+          </div>
+
+          <button onClick={() => window.open("https://www.moma.org/support/membership", "_blank")} style={{
+            width: "100%", padding: "13px", borderRadius: 50,
+            background: `linear-gradient(135deg, ${moodObj.colors[0]}, ${moodObj.colors[1]})`,
+            color: colors.white, border: "none", fontSize: 14, fontWeight: 600, cursor: "pointer",
+            fontFamily: "'DM Sans', sans-serif",
+            boxShadow: `0 6px 20px ${moodObj.colors[0]}33`,
+          }}>
+            Explore Membership →
+          </button>
+        </div>
+
+        <button onClick={onRestart} style={{ opacity: visible ? 1 : 0, transition: "all 0.7s 1.3s ease", width: "100%", marginTop: 24, padding: "16px", background: colors.glass, color: colors.cream, border: "1px solid rgba(245,242,235,0.1)", borderRadius: 50, fontSize: 15, fontWeight: 500, cursor: "pointer", fontFamily: "'DM Sans', sans-serif" }}>
           ↻ Start a new visit
         </button>
       </div>
